@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Tambah Catatan{% endblock %}
+{% block content %}
+<h2>Tambah Catatan Baru</h2>
+<form method="POST">
+    <div class="form-group mb-3">
+        <input type="text" name="title" class="form-control" placeholder="Judul" required>
+    </div>
+    <div class="form-group mb-3">
+        <textarea name="content" class="form-control" placeholder="Isi catatan..." rows="5" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Simpan</button>
+</form>
+{% endblock %}

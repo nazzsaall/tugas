@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Login - Secure Notes{% endblock %}
+
+{% block content %}
+<style>
+  /* pastikan tidak ada margin bawaan */
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+  }
+
+  /*
+    Full-screen smooth gradient background (fixed) —
+    menggunakan pseudo-element agar menutupi semua area
+    dan mencegah garis/strip dari elemen lain.
+  */
+  body::before{
+    content: "";
+    position: fixed;
+    inset: 0;               /* top:0; right:0; bottom:0; left:0; */
+    z-index: -2;            /* letakkan di belakang semua konten */
+    background: linear-gradient(90deg,
+                #051423 0%,
+                #0b3a55 18%,
+                #0f6b9a 36%,
+                #15a0e0 62%,
+                #64b9ff 100%);
+    background-repeat: no-repeat;
+    background-size: cover;
+    filter: saturate(105%);
+  }
+
+  /* ringan highlight/soft vignette agar card terlihat pop */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at 20% 30%,
+                rgba(0,0,0,0.12) 0%,
+                rgba(0,0,0,0.05) 30%,
+                rgba(0,0,0,0.00) 60%);
+    pointer-events: none;
+  }
+
+  /* HIDE any header/nav/sidebar that comes from base template while on login */
+  nav, header, footer, .sidebar {
+    display: none !important;
+  }
+
+  /* Centering wrapper (makes card exactly at center) */
+  .login-root {
+    min-height: 100vh;                /* full height */
+    display: flex;
+    justify-content: center;          /* horizontal center */
+    align-items: center;              /* vertical center */
+    padding: 24px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;                        /* above background */
+  }
+
+  /* Glass card */
+  .login-card {
+    width: 420px;
+    max-width: calc(100% - 48px);
+    border-radius: 18px;
+    padding: 36px 34px;
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      0 20px 50px rgba(6,25,40,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.02);
+    backdrop-filter: blur(10px) saturate(120%);
+  }
+
+  .login-card h3 {
+    margin: 0 0 18px;
+    font-weight: 700;
+    font-size: 28px;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .form-label {
+    display: block;
+    text-align: left;
+    color: rgba(235, 246, 255, 0.92);
+    font-weight: 600;
+    margin-bottom: 8px;
+    margin-top: 18px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.88);
+    color: #071428;
+    outline: none;
+    transition: box-shadow .18s ease, border-color .18s ease, transform .06s ease;
+    box-sizing: border-box;
+  }
+
+  /* white inputs with dark text like your mock */
+  .form-control::placeholder { color: rgba(7,20,40,0.35); }
+
+  .form-control:focus {
+    border-color: rgba(14,165,233,0.95);
+    box-shadow: 0 8px 24px rgba(2,6,23,0.18), 0 0 0 6px rgba(14,165,233,0.08);
+  }
+
+  .btn-primary {
+    margin-top: 22px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(90deg,#3b82f6 0%, #06b6d4 100%);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(3,57,102,0.18);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(3,57,102,0.22); }
+
+  .hint {
+    margin-top: 18px;
+    color: rgba(235,246,255,0.88);
+    font-weight: 500;
+  }
+
+  .hint a { color: rgba(255,255,255,0.95); text-decoration: underline; }
+  .hint a:hover { opacity: 0.95; }
+
+  /* responsive adjustments */
+  @media (max-width: 480px) {
+    .login-card { padding: 24px 18px; width: calc(100% - 32px); border-radius: 14px; }
+    .login-card h3 { font-size: 22px; }
+  }
+</style>
+
+<div class="login-root">
+  <div class="login-card" role="main" aria-labelledby="login-title">
+    <h3 id="login-title">🔐 Secure Notes Login</h3>
+
+    <!-- Flash messages (if any) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert" style="text-align:left;">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" novalidate>
+      <label for="email" class="form-label">Email</label>
+      <input id="email" name="email" type="email" class="form-control" placeholder="you@example.com" required>
+
+      <label for="password" class="form-label">Password</label>
+      <input id="password" name="password" type="password" class="form-control" placeholder="••••••••" required>
+
+      <button type="submit" class="btn-primary">Masuk</button>
+
+      <div class="hint">Belum punya akun? <a href="{{ url_for('register') }}">Daftar Sekarang</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
